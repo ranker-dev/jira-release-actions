@@ -98,12 +98,13 @@ async function run(): Promise<void> {
     }
 
     if (TICKETS !== '' && version?.id) {
+      // One at a time: a release carries dozens of tickets, and firing them all at once is what
+      // Jira rate-limits (429). Each call also retries on 429 after Retry-After (retry.ts).
       const tickets = TICKETS.split(',')
-      await Promise.all(tickets.map(ticket => {
+      for (const ticket of tickets) {
         core.info(`Going to update ticket ${ticket}`)
-        // @ts-ignore
-        return project.updateIssue(ticket, version.id)
-      }))
+        await project.updateIssue(ticket, version.id)
+      }
     }
   } catch (_e) {
     const e = _e as Error

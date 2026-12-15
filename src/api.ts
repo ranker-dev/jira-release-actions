@@ -1,6 +1,7 @@
 import * as core from '@actions/core'
 import axios, {AxiosError} from 'axios'
 import {Version, ProjectDTO} from './models'
+import {withRetry} from './retry'
 
 export class Project {
   email: string
@@ -48,10 +49,15 @@ export class Project {
 
   async createVersion(version: Version): Promise<Version> {
     try {
-      const response = await axios.post(
-        `${this.baseUrl}/rest/api/3/version`,
-        version,
-        this._authHeaders()
+      const response = await withRetry(
+        'create version',
+        async () =>
+          axios.post(
+            `${this.baseUrl}/rest/api/3/version`,
+            version,
+            this._authHeaders()
+          ),
+        core.warning
       )
       return response?.data
     } catch (error: unknown) {
@@ -62,10 +68,15 @@ export class Project {
   async updateVersion(version: Version): Promise<Version> {
     try {
       core.debug(JSON.stringify(version))
-      const response = await axios.put(
-        `${this.baseUrl}/rest/api/3/version/${version.id}`,
-        version,
-        this._authHeaders()
+      const response = await withRetry(
+        'update version',
+        async () =>
+          axios.put(
+            `${this.baseUrl}/rest/api/3/version/${version.id}`,
+            version,
+            this._authHeaders()
+          ),
+        core.warning
       )
       return response?.data
     } catch (error: unknown) {
@@ -76,18 +87,23 @@ export class Project {
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   async updateIssue(ticket: string, version: string) {
     try {
-      const response = await axios.put(
-        `${this.baseUrl}/rest/api/3/issue/${ticket}`,
-        {
-          update: {
-            fixVersions: [
-              {
-                add: {id: version}
+      const response = await withRetry(
+        ticket,
+        async () =>
+          axios.put(
+            `${this.baseUrl}/rest/api/3/issue/${ticket}`,
+            {
+              update: {
+                fixVersions: [
+                  {
+                    add: {id: version}
+                  }
+                ]
               }
-            ]
-          }
-        },
-        this._authHeaders()
+            },
+            this._authHeaders()
+          ),
+        core.warning
       )
       return response?.data
     } catch (error: unknown) {
@@ -108,9 +124,14 @@ export class Project {
 
   async _load(): Promise<Project> {
     try {
-      const response = await axios.get(
-        `${this.baseUrl}/rest/api/3/project/${this.name}?properties=versions,key,id,name`,
-        this._authHeaders()
+      const response = await withRetry(
+        'load project',
+        async () =>
+          axios.get(
+            `${this.baseUrl}/rest/api/3/project/${this.name}?properties=versions,key,id,name`,
+            this._authHeaders()
+          ),
+        core.warning
       )
       this.project = response?.data
       return this
@@ -141,9 +162,9 @@ const toMoreDescriptiveError = (error: unknown): Error | unknown => {
       `${error.response.data?.errorMessages[0]} (this may be due to a missing/invalid API key)`
     )
   } else {
-    core.error(`error: ${error}`);
+    core.error(`error: ${error}`)
     // @ts-ignore
-    if(error.response?.data) {
+    if (error.response?.data) {
       // @ts-ignore
       core.error(`data: ${JSON.stringify(error.response?.data)}`)
     }
