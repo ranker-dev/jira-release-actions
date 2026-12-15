@@ -1,4 +1,4 @@
-import {withRetry, retryDelayMs, MAX_ATTEMPTS, MAX_WAIT_MS} from './retry'
+import {withRetry, retryDelayMs, MAX_ATTEMPTS, MAX_WAIT_MS} from '../src/retry'
 
 const warn = (): void => {}
 

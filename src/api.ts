@@ -163,10 +163,10 @@ const toMoreDescriptiveError = (error: unknown): Error | unknown => {
     )
   } else {
     core.error(`error: ${error}`)
-    // @ts-ignore
-    if (error.response?.data) {
-      // @ts-ignore
-      core.error(`data: ${JSON.stringify(error.response?.data)}`)
+    const data = (error as {response?: {data?: unknown}} | undefined)?.response
+      ?.data
+    if (data) {
+      core.error(`data: ${JSON.stringify(data)}`)
     }
     return error
   }

@@ -23,7 +23,7 @@ async function run(): Promise<void> {
       core.info(`create ${CREATE}`)
       core.info(`tickets ${TICKETS}`)
       core.info(`release ${RELEASE}`)
-      
+
       return
     }
 
@@ -38,7 +38,7 @@ async function run(): Promise<void> {
 
       const project = await Project.create(EMAIL, API_TOKEN, PROJECT, SUBDOMAIN)
       core.info(`Project loaded ${project.project?.id}`)
-      
+
       const version = project.getVersion(RELEASE_NAME)
 
       if (version === undefined) {
@@ -46,7 +46,7 @@ async function run(): Promise<void> {
       } else {
         core.info(`Version ${RELEASE_NAME} found`)
       }
-      
+
       return
     }
 
@@ -55,7 +55,7 @@ async function run(): Promise<void> {
     core.debug(`Project loaded ${project.project?.id}`)
 
     let version = project.getVersion(RELEASE_NAME)
-    let release = RELEASE == 'true';
+    const release = RELEASE === 'true'
 
     if (version === undefined) {
       core.info(`Version ${RELEASE_NAME} not found`)
@@ -67,21 +67,23 @@ async function run(): Promise<void> {
           name: RELEASE_NAME,
           archived: false,
           released: release,
-          startDate: new Date(Date.now() - 8*60*60*1000).toISOString(),
+          startDate: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
           releaseDate: undefined,
           projectId: Number(project.project?.id)
-        };
-        
-        if(release) {
-          versionToCreate.releaseDate = new Date(Date.now() - 8*60*60*1000).toISOString();
         }
-        
+
+        if (release) {
+          versionToCreate.releaseDate = new Date(
+            Date.now() - 8 * 60 * 60 * 1000
+          ).toISOString()
+        }
+
         version = await project.createVersion(versionToCreate)
         core.info(versionToCreate.name)
       }
     } else {
       core.info(`Version ${RELEASE_NAME} found and is going to be updated`)
-      
+
       const versionToUpdate: Version = {
         ...version,
         self: undefined,
@@ -89,11 +91,13 @@ async function run(): Promise<void> {
         userReleaseDate: undefined,
         released: release
       }
-      
-      if(release) {
-        versionToUpdate.releaseDate = new Date(Date.now() - 8*60*60*1000).toISOString();
+
+      if (release) {
+        versionToUpdate.releaseDate = new Date(
+          Date.now() - 8 * 60 * 60 * 1000
+        ).toISOString()
       }
-      
+
       version = await project.updateVersion(versionToUpdate)
     }
 
@@ -109,7 +113,7 @@ async function run(): Promise<void> {
   } catch (_e) {
     const e = _e as Error
 
-    core.error(`Error ${e}`);
+    core.error(`Error ${e}`)
 
     core.setFailed(e)
   }

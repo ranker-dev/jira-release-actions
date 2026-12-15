@@ -175,7 +175,7 @@ class Project {
 }
 exports.Project = Project;
 const toMoreDescriptiveError = (error) => {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d;
     if (isAxiosError(error) &&
         ((_a = error.response) === null || _a === void 0 ? void 0 : _a.status) === 404 &&
         Array.isArray((_b = error.response.data) === null || _b === void 0 ? void 0 : _b.errorMessages)) {
@@ -183,10 +183,9 @@ const toMoreDescriptiveError = (error) => {
     }
     else {
         core.error(`error: ${error}`);
-        // @ts-ignore
-        if ((_d = error.response) === null || _d === void 0 ? void 0 : _d.data) {
-            // @ts-ignore
-            core.error(`data: ${JSON.stringify((_e = error.response) === null || _e === void 0 ? void 0 : _e.data)}`);
+        const data = (_d = error === null || error === void 0 ? void 0 : error.response) === null || _d === void 0 ? void 0 : _d.data;
+        if (data) {
+            core.error(`data: ${JSON.stringify(data)}`);
         }
         return error;
     }
@@ -342,7 +341,7 @@ function run() {
             const project = yield api_1.Project.create(env_1.EMAIL, env_1.API_TOKEN, env_1.PROJECT, env_1.SUBDOMAIN);
             core.debug(`Project loaded ${(_b = project.project) === null || _b === void 0 ? void 0 : _b.id}`);
             let version = project.getVersion(env_1.RELEASE_NAME);
-            let release = env_1.RELEASE == 'true';
+            const release = env_1.RELEASE === 'true';
             if (version === undefined) {
                 core.info(`Version ${env_1.RELEASE_NAME} not found`);
                 if (env_1.CREATE === 'true') {
